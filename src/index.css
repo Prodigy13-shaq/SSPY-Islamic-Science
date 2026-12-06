@@ -1,0 +1,54 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --color-accent: #25D162;
+    --color-surface: #2B2B2B;
+    --color-bg: #1D1D1D;
+    --color-text: #FFFFFF;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    background-color: #1D1D1D;
+    color: #FFFFFF;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  }
+}
+
+.font-display {
+  font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+}
+
+.font-arabic {
+  font-family: 'Amiri', 'Noto Naskh Arabic', serif;
+  line-height: 2;
+}
+
+/* Subtle dark-emerald cosmic radial glow */
+.cosmic-glow {
+  background: radial-gradient(
+    ellipse 80% 50% at 50% -10%,
+    rgba(37, 209, 98, 0.14),
+    rgba(29, 29, 29, 0) 70%
+  );
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #1D1D1D;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #3a3a3a;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #25D162;
+}

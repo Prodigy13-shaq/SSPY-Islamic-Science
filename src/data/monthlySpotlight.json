@@ -1,0 +1,25 @@
+{
+  "monthLabel": "December 2026",
+  "clubName": "SSPY Islamic Science Youth",
+  "motto": "Sains Rahmatan lil 'Alameen",
+  "featuredTheme": "Winter Constellations & The Expanding Cosmos",
+  "announcement": "Welcome to our monthly space discovery portal! Club members can explore the 3D Solar System, test the Balloon Expansion Lab at this week's meeting, and track NASA's daily cosmic imagery.",
+  "nextMeeting": {
+    "title": "Telescope Calibration & Orion Nebula Observation",
+    "date": "Saturday, 19 December 2026 · 8:30 PM MYT",
+    "location": "Perintis Youth Observatory / Club Hall",
+    "activity": "Hands-on Gravity-Well Fabric Demo + Live Sky Map Walkthrough"
+  },
+  "monthlyHighlights": [
+    {
+      "tag": "Sky Event",
+      "title": "Geminids Meteor Shower Peak",
+      "detail": "Look toward the eastern sky after midnight for up to 120 meteors/hour originating from asteroid 3200 Phaethon."
+    },
+    {
+      "tag": "Ayah of the Month",
+      "title": "Surah Adh-Dhariyat (51:47)",
+      "detail": "Reflecting on cosmic expansion alongside Hubble's Law and JWST deep-field galaxies."
+    }
+  ]
+}
