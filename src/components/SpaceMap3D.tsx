@@ -11,6 +11,8 @@ import {
   X,
   Orbit,
   BookOpen,
+  Crosshair,
+  Gauge,
 } from 'lucide-react';
 import {
   SOLAR_SYSTEM_BODIES,
@@ -26,10 +28,10 @@ interface SpaceMap3DProps {
 
 type MapMode = 'solar' | 'deepsky';
 
-function OrbitRing({ radius }: { radius: number }) {
+function OrbitRing({ radius, isHighlighted }: { radius: number; isHighlighted: boolean }) {
   const points = useMemo(() => {
     const pts: [number, number, number][] = [];
-    const segments = 96;
+    const segments = 112;
     for (let i = 0; i <= segments; i++) {
       const theta = (i / segments) * Math.PI * 2;
       pts.push([Math.cos(theta) * radius, 0, Math.sin(theta) * radius]);
@@ -38,7 +40,52 @@ function OrbitRing({ radius }: { radius: number }) {
   }, [radius]);
 
   if (radius === 0) return null;
-  return <Line points={points} color="#ffffff" opacity={0.14} transparent lineWidth={1} />;
+  return (
+    <Line
+      points={points}
+      color={isHighlighted ? '#25D162' : '#ffffff'}
+      opacity={isHighlighted ? 0.48 : 0.12}
+      transparent
+      lineWidth={isHighlighted ? 1.6 : 1}
+    />
+  );
+}
+
+function AsteroidBelt({ speedMultiplier }: { speedMultiplier: number }) {
+  const beltRef = useRef<THREE.Points>(null);
+
+  const positions = useMemo(() => {
+    const count = 900;
+    const arr = new Float32Array(count * 3);
+    for (let i = 0; i < count; i++) {
+      const r = 12.6 + Math.random() * 1.5;
+      const angle = Math.random() * Math.PI * 2;
+      arr[i * 3] = Math.cos(angle) * r;
+      arr[i * 3 + 1] = (Math.random() - 0.5) * 0.45;
+      arr[i * 3 + 2] = Math.sin(angle) * r;
+    }
+    return arr;
+  }, []);
+
+  useFrame((_, delta) => {
+    if (beltRef.current) {
+      beltRef.current.rotation.y += delta * 0.045 * speedMultiplier;
+    }
+  });
+
+  return (
+    <points ref={beltRef}>
+      <bufferGeometry>
+        <bufferAttribute
+          attach="attributes-position"
+          count={positions.length / 3}
+          array={positions}
+          itemSize={3}
+        />
+      </bufferGeometry>
+      <pointsMaterial color="#9CA3AF" size={0.075} transparent opacity={0.55} />
+    </points>
+  );
 }
 
 interface PlanetMeshProps {
@@ -62,11 +109,9 @@ function PlanetMesh({
 }: PlanetMeshProps) {
   const groupRef = useRef<THREE.Group>(null);
   const meshRef = useRef<THREE.Mesh>(null);
+  const coronaRef = useRef<THREE.Mesh>(null);
   const moonRef = useRef<THREE.Mesh>(null);
-  const angleRef = useRef<number>(
-    // Spread initial angles deterministically by distance
-    (body.distance * 1.37) % (Math.PI * 2)
-  );
+  const angleRef = useRef<number>((body.distance * 1.37) % (Math.PI * 2));
 
   useFrame((_, delta) => {
     if (body.distance > 0) {
@@ -82,7 +127,12 @@ function PlanetMesh({
     }
 
     if (meshRef.current) {
-      meshRef.current.rotation.y += delta * 0.4;
+      meshRef.current.rotation.y += delta * 0.42;
+    }
+
+    if (coronaRef.current && body.id === 'sun') {
+      const pulse = 1 + Math.sin(performance.now() * 0.0022) * 0.035;
+      coronaRef.current.scale.set(pulse, pulse, pulse);
     }
 
     if (moonRef.current && body.hasMoon) {
@@ -90,6 +140,8 @@ function PlanetMesh({
       moonRef.current.position.set(Math.cos(mAngle) * 1.15, 0.08, Math.sin(mAngle) * 1.15);
     }
   });
+
+  const hasAtmosphere = body.id === 'earth' || body.id === 'venus' || body.id === 'neptune';
 
   return (
     <group ref={groupRef}>
@@ -102,39 +154,68 @@ function PlanetMesh({
           onSelect(body, worldPos);
         }}
       >
-        <sphereGeometry args={[body.radius, 32, 32]} />
+        <sphereGeometry args={[body.radius, 36, 36]} />
         {body.id === 'sun' ? (
           <meshBasicMaterial color={body.color} />
         ) : (
           <meshStandardMaterial
             color={body.color}
-            roughness={0.65}
-            metalness={0.1}
+            roughness={0.6}
+            metalness={0.12}
             emissive={isSelected ? '#25D162' : '#000000'}
             emissiveIntensity={isSelected ? 0.25 : 0}
           />
         )}
       </mesh>
 
-      {/* Sun Corona Halo */}
-      {body.id === 'sun' && (
+      {/* Atmospheric Rim Halo */}
+      {hasAtmosphere && (
         <mesh>
-          <sphereGeometry args={[body.radius * 1.22, 32, 32]} />
-          <meshBasicMaterial color="#FF9E00" transparent opacity={0.18} />
+          <sphereGeometry args={[body.radius * 1.12, 28, 28]} />
+          <meshBasicMaterial
+            color={body.id === 'earth' ? '#38BDF8' : body.color}
+            transparent
+            opacity={0.16}
+          />
         </mesh>
+      )}
+
+      {/* Dual-Layer Sun Corona Halo */}
+      {body.id === 'sun' && (
+        <>
+          <mesh ref={coronaRef}>
+            <sphereGeometry args={[body.radius * 1.24, 32, 32]} />
+            <meshBasicMaterial color="#FF9E00" transparent opacity={0.22} />
+          </mesh>
+          <mesh>
+            <sphereGeometry args={[body.radius * 1.48, 32, 32]} />
+            <meshBasicMaterial color="#FDB813" transparent opacity={0.08} />
+          </mesh>
+        </>
       )}
 
       {/* Saturn Rings */}
       {body.hasRings && (
-        <mesh rotation={[Math.PI / 2.4, 0.2, 0]}>
-          <ringGeometry args={[body.radius * 1.35, body.radius * 2.25, 64]} />
-          <meshStandardMaterial
-            color="#E9C46A"
-            side={THREE.DoubleSide}
-            transparent
-            opacity={0.75}
-          />
-        </mesh>
+        <>
+          <mesh rotation={[Math.PI / 2.4, 0.2, 0]}>
+            <ringGeometry args={[body.radius * 1.32, body.radius * 1.85, 64]} />
+            <meshStandardMaterial
+              color="#E9C46A"
+              side={THREE.DoubleSide}
+              transparent
+              opacity={0.78}
+            />
+          </mesh>
+          <mesh rotation={[Math.PI / 2.4, 0.2, 0]}>
+            <ringGeometry args={[body.radius * 1.92, body.radius * 2.32, 64]} />
+            <meshStandardMaterial
+              color="#D4A373"
+              side={THREE.DoubleSide}
+              transparent
+              opacity={0.45}
+            />
+          </mesh>
+        </>
       )}
 
       {/* Earth's Moon */}
@@ -145,16 +226,16 @@ function PlanetMesh({
         </mesh>
       )}
 
-      {/* Selection Ring */}
+      {/* Target Lock Selection Ring */}
       {isSelected && (
         <mesh rotation={[Math.PI / 2, 0, 0]}>
-          <ringGeometry args={[body.radius * 1.3, body.radius * 1.45, 48]} />
+          <ringGeometry args={[body.radius * 1.32, body.radius * 1.46, 48]} />
           <meshBasicMaterial color="#25D162" side={THREE.DoubleSide} />
         </mesh>
       )}
 
       {showLabels && (
-        <Html position={[0, body.radius + 0.55, 0]} center distanceFactor={22}>
+        <Html position={[0, body.radius + 0.6, 0]} center distanceFactor={22}>
           <button
             onClick={() => {
               const worldPos = new THREE.Vector3();
@@ -163,8 +244,8 @@ function PlanetMesh({
             }}
             className={`whitespace-nowrap rounded-md px-2 py-0.5 text-[11px] font-medium transition-all cursor-pointer ${
               isSelected
-                ? 'bg-[#25D162] text-[#1D1D1D] font-bold shadow'
-                : 'bg-[#1D1D1D]/80 text-white/90 ring-1 ring-white/15 hover:ring-[#25D162]'
+                ? 'bg-[#25D162] text-[#1D1D1D] font-bold shadow-[0_0_12px_rgba(37,209,98,0.6)]'
+                : 'bg-[#1D1D1D]/85 text-white/90 ring-1 ring-white/15 hover:ring-[#25D162]'
             }`}
           >
             {body.name}
@@ -238,7 +319,7 @@ function DeepSkyParticleCloud({
   const pointsRef = useRef<THREE.Points>(null);
 
   const { positions, colors } = useMemo(() => {
-    const count = 2600;
+    const count = 3400;
     const pos = new Float32Array(count * 3);
     const col = new Float32Array(count * 3);
     const c1 = new THREE.Color(primaryColor);
@@ -247,21 +328,21 @@ function DeepSkyParticleCloud({
     for (let i = 0; i < count; i++) {
       const i3 = i * 3;
       if (category === 'Galaxy') {
-        const radius = Math.pow(Math.random(), 0.7) * 9;
+        const radius = Math.pow(Math.random(), 0.7) * 9.5;
         const spinAngle = radius * 1.15;
         const branchAngle = ((i % 3) / 3) * Math.PI * 2;
-        const scatter = (Math.random() - 0.5) * 0.9;
+        const scatter = (Math.random() - 0.5) * 0.95;
         pos[i3] = Math.cos(branchAngle + spinAngle) * radius + scatter;
-        pos[i3 + 1] = (Math.random() - 0.5) * (0.65 - radius * 0.04);
+        pos[i3 + 1] = (Math.random() - 0.5) * (0.7 - radius * 0.04);
         pos[i3 + 2] = Math.sin(branchAngle + spinAngle) * radius + scatter;
       } else if (category === 'Black Hole') {
-        const radius = 2.1 + Math.pow(Math.random(), 1.4) * 6.5;
+        const radius = 2.0 + Math.pow(Math.random(), 1.4) * 6.8;
         const angle = Math.random() * Math.PI * 2;
         pos[i3] = Math.cos(angle) * radius;
         pos[i3 + 1] = (Math.random() - 0.5) * 0.35;
         pos[i3 + 2] = Math.sin(angle) * radius;
       } else {
-        const r = Math.pow(Math.random(), 0.6) * 7.5;
+        const r = Math.pow(Math.random(), 0.6) * 7.8;
         const theta = Math.random() * Math.PI * 2;
         const phi = Math.acos(2 * Math.random() - 1);
         pos[i3] = r * Math.sin(phi) * Math.cos(theta);
@@ -287,10 +368,16 @@ function DeepSkyParticleCloud({
   return (
     <group>
       {category === 'Black Hole' && (
-        <mesh>
-          <sphereGeometry args={[1.65, 32, 32]} />
-          <meshBasicMaterial color="#000000" />
-        </mesh>
+        <>
+          <mesh>
+            <sphereGeometry args={[1.65, 32, 32]} />
+            <meshBasicMaterial color="#000000" />
+          </mesh>
+          <mesh rotation={[Math.PI / 2, 0, 0]}>
+            <ringGeometry args={[1.72, 1.95, 64]} />
+            <meshBasicMaterial color="#F59E0B" side={THREE.DoubleSide} transparent opacity={0.75} />
+          </mesh>
+        </>
       )}
       <points ref={pointsRef}>
         <bufferGeometry>
@@ -307,7 +394,7 @@ function DeepSkyParticleCloud({
             itemSize={3}
           />
         </bufferGeometry>
-        <pointsMaterial size={0.12} vertexColors transparent opacity={0.88} />
+        <pointsMaterial size={0.12} vertexColors transparent opacity={0.9} />
       </points>
     </group>
   );
@@ -316,7 +403,7 @@ function DeepSkyParticleCloud({
 export function SpaceMap3D({ showArabicLabels }: SpaceMap3DProps) {
   const [mode, setMode] = useState<MapMode>('solar');
   const [selectedBody, setSelectedBody] = useState<CelestialBody | null>(
-    SOLAR_SYSTEM_BODIES[3] // Start focused on Earth
+    SOLAR_SYSTEM_BODIES[3]
   );
   const [speedMultiplier, setSpeedMultiplier] = useState<number>(1);
   const [showLabels, setShowLabels] = useState<boolean>(true);
@@ -342,15 +429,42 @@ export function SpaceMap3D({ showArabicLabels }: SpaceMap3DProps) {
   }, [mode, selectedDeepSky]);
 
   return (
-    <section className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
-      {/* Top Toolbar */}
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#2B2B2B] p-3 ring-1 ring-white/10">
+    <section className="mx-auto max-w-7xl px-4 py-6 sm:px-6 animate-fade-up">
+      {/* Aerospace Mission Hero Strip */}
+      <div className="mb-5 flex flex-col justify-between gap-4 rounded-2xl bg-[#2B2B2B]/80 p-5 ring-1 ring-white/10 md:flex-row md:items-center">
+        <div>
+          <div className="font-mono-tech flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#25D162]">
+            <Crosshair className="h-3.5 w-3.5" />
+            Mission Control // Interactive 3D Space Map
+          </div>
+          <h1 className="font-display mt-1.5 text-2xl font-bold text-white sm:text-3xl">
+            Explore the Cosmos in Real-Time 3D
+          </h1>
+          <p className="mt-1 max-w-2xl text-xs text-neutral-300 sm:text-sm">
+            Orbit our Solar System, lock onto planets to inspect physical telemetry, or switch to Deep-Sky Explorer for nebulae, galaxies, and black holes.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap gap-2">
+          <div className="rounded-xl bg-[#1D1D1D] px-3.5 py-2 ring-1 ring-white/10">
+            <div className="font-mono-tech text-[10px] uppercase text-neutral-400">Solar Bodies</div>
+            <div className="font-display text-sm font-bold text-white">Sun + 8 Planets</div>
+          </div>
+          <div className="rounded-xl bg-[#1D1D1D] px-3.5 py-2 ring-1 ring-white/10">
+            <div className="font-mono-tech text-[10px] uppercase text-neutral-400">Deep Sky</div>
+            <div className="font-display text-sm font-bold text-[#25D162]">4 Curated Targets</div>
+          </div>
+        </div>
+      </div>
+
+      {/* Mode & Speed Control Toolbar */}
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#2B2B2B]/90 p-3 ring-1 ring-white/10">
         <div className="flex items-center gap-2">
           <button
             onClick={() => setMode('solar')}
             className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-all cursor-pointer sm:text-sm ${
               mode === 'solar'
-                ? 'bg-[#25D162] text-[#1D1D1D]'
+                ? 'bg-[#25D162] text-[#1D1D1D] shadow-[0_0_16px_rgba(37,209,98,0.28)]'
                 : 'bg-[#1D1D1D] text-neutral-300 hover:text-white'
             }`}
           >
@@ -361,7 +475,7 @@ export function SpaceMap3D({ showArabicLabels }: SpaceMap3DProps) {
             onClick={() => setMode('deepsky')}
             className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-all cursor-pointer sm:text-sm ${
               mode === 'deepsky'
-                ? 'bg-[#25D162] text-[#1D1D1D]'
+                ? 'bg-[#25D162] text-[#1D1D1D] shadow-[0_0_16px_rgba(37,209,98,0.28)]'
                 : 'bg-[#1D1D1D] text-neutral-300 hover:text-white'
             }`}
           >
@@ -391,7 +505,7 @@ export function SpaceMap3D({ showArabicLabels }: SpaceMap3DProps) {
                 <button
                   key={spd}
                   onClick={() => setSpeedMultiplier(spd)}
-                  className={`rounded-lg px-2 py-1 text-xs font-semibold cursor-pointer ${
+                  className={`font-mono-tech rounded-lg px-2 py-1 text-xs font-semibold cursor-pointer transition-colors ${
                     speedMultiplier === spd
                       ? 'bg-[#25D162] text-[#1D1D1D]'
                       : 'text-neutral-400 hover:text-white'
@@ -404,7 +518,7 @@ export function SpaceMap3D({ showArabicLabels }: SpaceMap3DProps) {
 
             <button
               onClick={() => setShowLabels((v) => !v)}
-              className={`rounded-xl px-3 py-1.5 text-xs font-medium cursor-pointer ring-1 ${
+              className={`rounded-xl px-3 py-1.5 text-xs font-medium cursor-pointer ring-1 transition-colors ${
                 showLabels
                   ? 'bg-[#25D162]/15 text-[#25D162] ring-[#25D162]/40'
                   : 'bg-[#1D1D1D] text-neutral-300 ring-white/10'
@@ -426,18 +540,42 @@ export function SpaceMap3D({ showArabicLabels }: SpaceMap3DProps) {
         )}
       </div>
 
-      {/* Main 3D Viewport + Side Drawer */}
+      {/* Main 3D Viewport + Side Telemetry Drawer */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <div className="relative h-[520px] overflow-hidden rounded-2xl bg-[#0e1111] ring-1 ring-white/10 lg:col-span-8">
+        <div className="relative h-[540px] overflow-hidden rounded-2xl bg-[#090b0b] ring-1 ring-white/15 lg:col-span-8">
+          {/* Top-Left Telemetry Lock HUD */}
+          <div className="pointer-events-none absolute left-3 top-3 z-10 flex items-center gap-2 rounded-xl glass-hud px-3 py-1.5 ring-1 ring-[#25D162]/35">
+            <span className="h-2 w-2 rounded-full bg-[#25D162] animate-emerald-pulse" />
+            <span className="font-mono-tech text-[11px] font-semibold uppercase tracking-wider text-white">
+              {mode === 'solar'
+                ? selectedBody
+                  ? `LOCK: ${selectedBody.name.toUpperCase()} · ${selectedBody.distanceFromSun}`
+                  : 'FREE ORBIT // SOLAR SYSTEM'
+                : `DEEP SKY: ${selectedDeepSky.catalogId}`}
+            </span>
+          </div>
+
+          {/* Top-Right Interaction Hint */}
+          <div className="pointer-events-none absolute right-3 top-3 z-10 hidden items-center gap-1.5 rounded-xl glass-hud px-3 py-1.5 text-[11px] text-neutral-300 ring-1 ring-white/10 sm:flex">
+            <Gauge className="h-3.5 w-3.5 text-[#25D162]" />
+            Drag: Orbit · Scroll: Zoom · Click: Lock Target
+          </div>
+
           {mode === 'solar' ? (
             <Canvas camera={{ position: [0, 18, 34], fov: 48 }}>
-              <color attach="background" args={['#090b0b']} />
-              <ambientLight intensity={0.38} />
-              <pointLight position={[0, 0, 0]} intensity={2.8} decay={0} color="#FFF3D6" />
-              <Stars radius={120} depth={50} count={3500} factor={4} saturation={0} fade />
+              <color attach="background" args={['#080a0a']} />
+              <ambientLight intensity={0.4} />
+              <pointLight position={[0, 0, 0]} intensity={2.9} decay={0} color="#FFF3D6" />
+              <Stars radius={125} depth={50} count={4200} factor={4} saturation={0} fade />
+
+              <AsteroidBelt speedMultiplier={speedMultiplier} />
 
               {SOLAR_SYSTEM_BODIES.map((body) => (
-                <OrbitRing key={`orbit-${body.id}`} radius={body.distance} />
+                <OrbitRing
+                  key={`orbit-${body.id}`}
+                  radius={body.distance}
+                  isHighlighted={selectedBody?.id === body.id}
+                />
               ))}
 
               {SOLAR_SYSTEM_BODIES.map((body) => (
@@ -461,8 +599,8 @@ export function SpaceMap3D({ showArabicLabels }: SpaceMap3DProps) {
             </Canvas>
           ) : (
             <Canvas camera={{ position: [0, 4, 15], fov: 50 }}>
-              <color attach="background" args={['#090b0b']} />
-              <Stars radius={100} depth={40} count={2500} factor={3.5} fade />
+              <color attach="background" args={['#080a0a']} />
+              <Stars radius={100} depth={40} count={2800} factor={3.5} fade />
               <DeepSkyParticleCloud
                 primaryColor={selectedDeepSky.primaryColor}
                 secondaryColor={selectedDeepSky.secondaryColor}
@@ -474,14 +612,14 @@ export function SpaceMap3D({ showArabicLabels }: SpaceMap3DProps) {
 
           {/* Bottom Quick Selector */}
           {mode === 'solar' ? (
-            <div className="absolute bottom-3 left-3 right-3 flex items-center gap-1.5 overflow-x-auto rounded-xl bg-[#1D1D1D]/85 p-2 backdrop-blur-md ring-1 ring-white/10">
+            <div className="absolute bottom-3 left-3 right-3 flex items-center gap-1.5 overflow-x-auto rounded-xl glass-hud p-2 ring-1 ring-white/10">
               {SOLAR_SYSTEM_BODIES.map((body) => (
                 <button
                   key={body.id}
                   onClick={() => setSelectedBody(body)}
                   className={`flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition-all cursor-pointer ${
                     selectedBody?.id === body.id
-                      ? 'bg-[#25D162] text-[#1D1D1D] font-bold'
+                      ? 'bg-[#25D162] text-[#1D1D1D] font-bold shadow-[0_0_12px_rgba(37,209,98,0.4)]'
                       : 'bg-[#2B2B2B] text-neutral-300 hover:text-white'
                   }`}
                 >
@@ -494,14 +632,14 @@ export function SpaceMap3D({ showArabicLabels }: SpaceMap3DProps) {
               ))}
             </div>
           ) : (
-            <div className="absolute bottom-3 left-3 right-3 flex items-center gap-2 overflow-x-auto rounded-xl bg-[#1D1D1D]/85 p-2 backdrop-blur-md ring-1 ring-white/10">
+            <div className="absolute bottom-3 left-3 right-3 flex items-center gap-2 overflow-x-auto rounded-xl glass-hud p-2 ring-1 ring-white/10">
               {DEEP_SKY_OBJECTS.map((obj) => (
                 <button
                   key={obj.id}
                   onClick={() => setSelectedDeepSky(obj)}
                   className={`shrink-0 rounded-lg px-3 py-1.5 text-xs font-medium transition-all cursor-pointer ${
                     selectedDeepSky.id === obj.id
-                      ? 'bg-[#25D162] text-[#1D1D1D] font-bold'
+                      ? 'bg-[#25D162] text-[#1D1D1D] font-bold shadow-[0_0_12px_rgba(37,209,98,0.4)]'
                       : 'bg-[#2B2B2B] text-neutral-300 hover:text-white'
                   }`}
                 >
@@ -513,13 +651,13 @@ export function SpaceMap3D({ showArabicLabels }: SpaceMap3DProps) {
         </div>
 
         {/* Right Info Drawer */}
-        <aside className="flex h-[520px] flex-col overflow-y-auto rounded-2xl bg-[#2B2B2B] p-5 ring-1 ring-white/10 lg:col-span-4">
+        <aside className="flex h-[540px] flex-col overflow-y-auto rounded-2xl bg-[#2B2B2B]/90 p-5 ring-1 ring-white/10 lg:col-span-4">
           {mode === 'solar' ? (
             selectedBody ? (
               <div className="space-y-4">
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <span className="inline-block rounded-full bg-[#25D162]/15 px-2.5 py-0.5 text-[11px] font-semibold text-[#25D162]">
+                    <span className="font-mono-tech inline-block rounded-full bg-[#25D162]/15 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#25D162]">
                       {selectedBody.type}
                     </span>
                     <h2 className="font-display mt-1.5 text-2xl font-bold text-white">
@@ -544,25 +682,25 @@ export function SpaceMap3D({ showArabicLabels }: SpaceMap3DProps) {
 
                 <div className="grid grid-cols-2 gap-2.5">
                   <div className="rounded-xl bg-[#1D1D1D] p-3 ring-1 ring-white/5">
-                    <div className="text-[11px] text-neutral-400">Diameter</div>
+                    <div className="font-mono-tech text-[10px] uppercase text-neutral-400">Diameter</div>
                     <div className="mt-0.5 text-xs font-semibold text-white">
                       {selectedBody.diameterKm}
                     </div>
                   </div>
                   <div className="rounded-xl bg-[#1D1D1D] p-3 ring-1 ring-white/5">
-                    <div className="text-[11px] text-neutral-400">Distance</div>
+                    <div className="font-mono-tech text-[10px] uppercase text-neutral-400">Distance</div>
                     <div className="mt-0.5 text-xs font-semibold text-white">
                       {selectedBody.distanceFromSun}
                     </div>
                   </div>
                   <div className="rounded-xl bg-[#1D1D1D] p-3 ring-1 ring-white/5">
-                    <div className="text-[11px] text-neutral-400">Orbital Period</div>
+                    <div className="font-mono-tech text-[10px] uppercase text-neutral-400">Orbital Period</div>
                     <div className="mt-0.5 text-xs font-semibold text-white">
                       {selectedBody.orbitalPeriod}
                     </div>
                   </div>
                   <div className="rounded-xl bg-[#1D1D1D] p-3 ring-1 ring-white/5">
-                    <div className="text-[11px] text-neutral-400">Moons / Temp</div>
+                    <div className="font-mono-tech text-[10px] uppercase text-neutral-400">Moons / Temp</div>
                     <div className="mt-0.5 text-xs font-semibold text-white">
                       {selectedBody.moonsCount} · {selectedBody.temperature.split(' ')[0]}
                     </div>
@@ -570,7 +708,7 @@ export function SpaceMap3D({ showArabicLabels }: SpaceMap3DProps) {
                 </div>
 
                 <div>
-                  <h3 className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-neutral-400">
+                  <h3 className="font-mono-tech mb-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-neutral-400">
                     <Sparkles className="h-3.5 w-3.5 text-[#25D162]" />
                     Key Scientific Facts
                   </h3>
@@ -578,9 +716,9 @@ export function SpaceMap3D({ showArabicLabels }: SpaceMap3DProps) {
                     {selectedBody.facts.map((fact, idx) => (
                       <li
                         key={idx}
-                        className="flex gap-2 rounded-xl bg-[#1D1D1D]/70 p-2.5 ring-1 ring-white/5"
+                        className="flex gap-2 rounded-xl bg-[#1D1D1D]/75 p-2.5 ring-1 ring-white/5"
                       >
-                        <span className="mt-0.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#25D162]" />
+                        <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-[#25D162]" />
                         <span>{fact}</span>
                       </li>
                     ))}
@@ -612,7 +750,7 @@ export function SpaceMap3D({ showArabicLabels }: SpaceMap3DProps) {
           ) : (
             <div className="space-y-4">
               <div>
-                <span className="inline-block rounded-full bg-[#25D162]/15 px-2.5 py-0.5 text-[11px] font-semibold text-[#25D162]">
+                <span className="font-mono-tech inline-block rounded-full bg-[#25D162]/15 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#25D162]">
                   {selectedDeepSky.category} · {selectedDeepSky.catalogId}
                 </span>
                 <h2 className="font-display mt-1.5 text-2xl font-bold text-white">
@@ -630,7 +768,7 @@ export function SpaceMap3D({ showArabicLabels }: SpaceMap3DProps) {
                     alt={selectedDeepSky.name}
                     className="h-40 w-full object-cover"
                   />
-                  <div className="bg-[#1D1D1D] px-2.5 py-1 text-[10px] text-neutral-400">
+                  <div className="font-mono-tech bg-[#1D1D1D] px-2.5 py-1 text-[10px] uppercase text-neutral-400">
                     Live image via NASA Image Library
                   </div>
                 </div>
@@ -638,13 +776,13 @@ export function SpaceMap3D({ showArabicLabels }: SpaceMap3DProps) {
 
               <div className="grid grid-cols-2 gap-2.5 text-xs">
                 <div className="rounded-xl bg-[#1D1D1D] p-2.5">
-                  <div className="text-neutral-400">Distance</div>
+                  <div className="font-mono-tech text-[10px] uppercase text-neutral-400">Distance</div>
                   <div className="mt-0.5 font-semibold text-white">
                     {selectedDeepSky.distanceLightYears}
                   </div>
                 </div>
                 <div className="rounded-xl bg-[#1D1D1D] p-2.5">
-                  <div className="text-neutral-400">Scale</div>
+                  <div className="font-mono-tech text-[10px] uppercase text-neutral-400">Scale</div>
                   <div className="mt-0.5 font-semibold text-white">
                     {selectedDeepSky.sizeLightYears}
                   </div>
@@ -656,7 +794,7 @@ export function SpaceMap3D({ showArabicLabels }: SpaceMap3DProps) {
               </p>
 
               <div className="rounded-xl bg-[#1D1D1D] p-3 ring-1 ring-white/5">
-                <div className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-[#25D162]">
+                <div className="font-mono-tech mb-1 text-[10px] font-semibold uppercase tracking-wider text-[#25D162]">
                   Observational Proof
                 </div>
                 <p className="text-xs leading-relaxed text-neutral-200">
@@ -665,8 +803,8 @@ export function SpaceMap3D({ showArabicLabels }: SpaceMap3DProps) {
               </div>
 
               <div className="rounded-xl bg-[#25D162]/10 p-3 ring-1 ring-[#25D162]/30">
-                <div className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-[#25D162]">
-                  Quranic & Historical Reflection
+                <div className="font-mono-tech mb-1 text-[10px] font-semibold uppercase tracking-wider text-[#25D162]">
+                  Quranic &amp; Historical Reflection
                 </div>
                 <p className="text-xs leading-relaxed text-neutral-200">
                   {selectedDeepSky.quranReflection}

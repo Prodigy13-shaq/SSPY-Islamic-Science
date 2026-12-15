@@ -18,20 +18,81 @@
 
 .font-display {
   font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  letter-spacing: -0.025em;
+}
+
+.font-mono-tech {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 }
 
 .font-arabic {
   font-family: 'Amiri', 'Noto Naskh Arabic', serif;
-  line-height: 2;
+  line-height: 2.05;
 }
 
-/* Subtle dark-emerald cosmic radial glow */
+/* Mission-grade subtle cosmic atmosphere */
 .cosmic-glow {
-  background: radial-gradient(
-    ellipse 80% 50% at 50% -10%,
-    rgba(37, 209, 98, 0.14),
-    rgba(29, 29, 29, 0) 70%
+  background-color: #1D1D1D;
+  background-image:
+    radial-gradient(ellipse 75% 45% at 50% -8%, rgba(37, 209, 98, 0.16), transparent 70%),
+    radial-gradient(circle at 85% 20%, rgba(56, 189, 248, 0.06), transparent 45%),
+    linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 64px 64px, 64px 64px;
+}
+
+.glass-hud {
+  background: rgba(29, 29, 29, 0.76);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes emeraldPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(37, 209, 98, 0.55);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(37, 209, 98, 0);
+  }
+}
+
+@keyframes shimmerSweep {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.animate-fade-up {
+  animation: fadeUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-emerald-pulse {
+  animation: emeraldPulse 2.2s infinite;
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.04) 25%,
+    rgba(37, 209, 98, 0.09) 50%,
+    rgba(255, 255, 255, 0.04) 75%
   );
+  background-size: 200% 100%;
+  animation: shimmerSweep 1.6s infinite linear;
 }
 
 /* Custom scrollbar */
