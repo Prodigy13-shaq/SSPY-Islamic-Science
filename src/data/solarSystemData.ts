@@ -1,22 +1,36 @@
+export interface PlanetLayer {
+  name: string;
+  color: string;
+  thickness: string;
+  composition: string;
+}
+
 export interface CelestialBody {
   id: string;
   name: string;
   arabicName: string;
   type: 'Star' | 'Terrestrial Planet' | 'Gas Giant' | 'Ice Giant';
-  radius: number; // visual 3D radius
+  radius: number; // visual 3D radius (symbolic)
+  relativeRadius: number; // proportional visual radius
   distance: number; // visual orbit radius
-  speed: number; // orbital speed multiplier
+  speed: number; // orbital angular speed factor
+  j2000LongitudeDeg: number; // mean longitude at J2000 epoch
+  orbitalPeriodDays: number; // sidereal period in Earth days
+  axialTiltDeg: number;
   color: string;
   emissive?: string;
   hasRings?: boolean;
   hasMoon?: boolean;
   diameterKm: string;
+  massEarth: string;
   distanceFromSun: string;
   orbitalPeriod: string;
+  rotationPeriod: string;
   moonsCount: number;
   temperature: string;
   summary: string;
   facts: string[];
+  layers: PlanetLayer[];
   quranNote?: string;
 }
 
@@ -44,13 +58,19 @@ export const SOLAR_SYSTEM_BODIES: CelestialBody[] = [
     arabicName: 'الشمس',
     type: 'Star',
     radius: 2.3,
+    relativeRadius: 3.4,
     distance: 0,
     speed: 0,
+    j2000LongitudeDeg: 0,
+    orbitalPeriodDays: 1,
+    axialTiltDeg: 7.25,
     color: '#FDB813',
     emissive: '#FF7B00',
     diameterKm: '1,392,700 km',
+    massEarth: '333,000 × Earth',
     distanceFromSun: '0 AU (Center)',
     orbitalPeriod: '230M yrs (Galactic)',
+    rotationPeriod: '25.4 Earth days',
     moonsCount: 0,
     temperature: '5,500 °C (surface) / 15M °C (core)',
     summary:
@@ -60,6 +80,12 @@ export const SOLAR_SYSTEM_BODIES: CelestialBody[] = [
       'Light from the Sun takes about 8 minutes and 20 seconds to reach Earth.',
       'Orbits the center of the Milky Way at ~828,000 km/h.',
     ],
+    layers: [
+      { name: 'Core', color: '#FFFBEB', thickness: '0 – 175,000 km', composition: '15M °C hydrogen-to-helium fusion plasma' },
+      { name: 'Radiative Zone', color: '#FDE047', thickness: '300,000 km', composition: 'Dense ionized hydrogen & helium' },
+      { name: 'Convective Zone', color: '#F97316', thickness: '200,000 km', composition: 'Boiling plasma convection cells' },
+      { name: 'Photosphere', color: '#FDB813', thickness: '~500 km', composition: 'Visible glowing solar surface' },
+    ],
     quranNote: 'Surah Yunus (10:5) distinguishes the Sun as a glowing lamp (diya) and the Moon as reflected light (nur).',
   },
   {
@@ -68,12 +94,18 @@ export const SOLAR_SYSTEM_BODIES: CelestialBody[] = [
     arabicName: 'عطارد',
     type: 'Terrestrial Planet',
     radius: 0.36,
-    distance: 4.2,
+    relativeRadius: 0.24,
+    distance: 4.3,
     speed: 1.6,
+    j2000LongitudeDeg: 252.25,
+    orbitalPeriodDays: 87.97,
+    axialTiltDeg: 0.03,
     color: '#9E9E9E',
     diameterKm: '4,879 km',
+    massEarth: '0.055 × Earth',
     distanceFromSun: '0.39 AU (57.9M km)',
     orbitalPeriod: '88 Earth days',
+    rotationPeriod: '58.6 Earth days',
     moonsCount: 0,
     temperature: '-180 °C to 430 °C',
     summary:
@@ -83,6 +115,11 @@ export const SOLAR_SYSTEM_BODIES: CelestialBody[] = [
       'Water ice exists inside permanently shadowed craters at its poles.',
       'One solar day on Mercury lasts 176 Earth days.',
     ],
+    layers: [
+      { name: 'Metallic Core', color: '#F59E0B', thickness: '~2,070 km radius', composition: 'Solid inner + molten outer iron-nickel' },
+      { name: 'Silicate Mantle', color: '#78716C', thickness: '~400 km', composition: 'Magnesium-iron silicate rock' },
+      { name: 'Cratered Crust', color: '#A8A29E', thickness: '~35 km', composition: 'Basaltic & anorthositic regolith' },
+    ],
   },
   {
     id: 'venus',
@@ -90,12 +127,18 @@ export const SOLAR_SYSTEM_BODIES: CelestialBody[] = [
     arabicName: 'الزهرة',
     type: 'Terrestrial Planet',
     radius: 0.56,
-    distance: 6.2,
+    relativeRadius: 0.52,
+    distance: 6.4,
     speed: 1.15,
+    j2000LongitudeDeg: 181.98,
+    orbitalPeriodDays: 224.7,
+    axialTiltDeg: 177.36,
     color: '#E6B87D',
     diameterKm: '12,104 km',
+    massEarth: '0.815 × Earth',
     distanceFromSun: '0.72 AU (108.2M km)',
     orbitalPeriod: '225 Earth days',
+    rotationPeriod: '243 Earth days (retrograde)',
     moonsCount: 0,
     temperature: '465 °C (average)',
     summary:
@@ -105,6 +148,11 @@ export const SOLAR_SYSTEM_BODIES: CelestialBody[] = [
       'Rotates backwards (retrograde) compared to most planets, so the Sun rises in the west.',
       'Its surface pressure is 92 times Earth’s — equivalent to 900m underwater.',
     ],
+    layers: [
+      { name: 'Iron Core', color: '#F97316', thickness: '~3,200 km radius', composition: 'Iron-nickel metallic core' },
+      { name: 'Rocky Mantle', color: '#B45309', thickness: '~2,800 km', composition: 'Hot silicate rock' },
+      { name: 'Basalt Crust & CO₂ Clouds', color: '#E6B87D', thickness: '~50 km crust', composition: 'Volcanic plains under sulfuric acid clouds' },
+    ],
   },
   {
     id: 'earth',
@@ -112,13 +160,19 @@ export const SOLAR_SYSTEM_BODIES: CelestialBody[] = [
     arabicName: 'الأرض',
     type: 'Terrestrial Planet',
     radius: 0.62,
-    distance: 8.6,
+    relativeRadius: 0.55,
+    distance: 8.8,
     speed: 0.95,
+    j2000LongitudeDeg: 100.46,
+    orbitalPeriodDays: 365.256,
+    axialTiltDeg: 23.44,
     color: '#2E86DE',
     hasMoon: true,
     diameterKm: '12,742 km',
+    massEarth: '1.00 × Earth',
     distanceFromSun: '1.00 AU (149.6M km)',
     orbitalPeriod: '365.25 days',
+    rotationPeriod: '23h 56m',
     moonsCount: 1,
     temperature: '15 °C (global average)',
     summary:
@@ -128,6 +182,12 @@ export const SOLAR_SYSTEM_BODIES: CelestialBody[] = [
       '71% of the surface is covered by liquid water oceans.',
       'Our Moon stabilizes Earth’s axial tilt (23.5°), keeping our seasons steady.',
     ],
+    layers: [
+      { name: 'Inner Core', color: '#FEF08A', thickness: '1,220 km radius', composition: 'Solid iron-nickel alloy (~5,400 °C)' },
+      { name: 'Outer Core', color: '#F97316', thickness: '2,200 km', composition: 'Liquid iron-nickel generating magnetosphere' },
+      { name: 'Mantle', color: '#DC2626', thickness: '2,900 km', composition: 'Convecting silicate rock' },
+      { name: 'Crust & Hydrosphere', color: '#2E86DE', thickness: '5–70 km', composition: 'Tectonic plates, oceans & N₂/O₂ atmosphere' },
+    ],
     quranNote: 'Surah Al-Anbiya (21:32) highlights the sky as a "protected canopy" (saqfan mahfuzan).',
   },
   {
@@ -136,12 +196,18 @@ export const SOLAR_SYSTEM_BODIES: CelestialBody[] = [
     arabicName: 'المريخ',
     type: 'Terrestrial Planet',
     radius: 0.45,
-    distance: 11.2,
+    relativeRadius: 0.31,
+    distance: 11.4,
     speed: 0.78,
+    j2000LongitudeDeg: 355.45,
+    orbitalPeriodDays: 686.98,
+    axialTiltDeg: 25.19,
     color: '#D35400',
     diameterKm: '6,779 km',
+    massEarth: '0.107 × Earth',
     distanceFromSun: '1.52 AU (227.9M km)',
     orbitalPeriod: '687 Earth days',
+    rotationPeriod: '24h 37m',
     moonsCount: 2,
     temperature: '-65 °C (average)',
     summary:
@@ -151,6 +217,11 @@ export const SOLAR_SYSTEM_BODIES: CelestialBody[] = [
       'NASA’s Perseverance rover is actively searching Jezero Crater for signs of ancient microbial life.',
       'Has two small moons: Phobos and Deimos.',
     ],
+    layers: [
+      { name: 'Core', color: '#F59E0B', thickness: '~1,830 km radius', composition: 'Liquid iron, nickel & sulfur' },
+      { name: 'Silicate Mantle', color: '#B45309', thickness: '~1,500 km', composition: 'Dormant silicate rock' },
+      { name: 'Iron-Oxide Crust', color: '#D35400', thickness: '~50 km', composition: 'Basalt covered in rusty iron-oxide dust' },
+    ],
   },
   {
     id: 'jupiter',
@@ -158,12 +229,18 @@ export const SOLAR_SYSTEM_BODIES: CelestialBody[] = [
     arabicName: 'المشتري',
     type: 'Gas Giant',
     radius: 1.28,
-    distance: 15.2,
+    relativeRadius: 1.9,
+    distance: 15.6,
     speed: 0.48,
+    j2000LongitudeDeg: 34.4,
+    orbitalPeriodDays: 4332.59,
+    axialTiltDeg: 3.13,
     color: '#D4A373',
     diameterKm: '139,820 km',
+    massEarth: '317.8 × Earth',
     distanceFromSun: '5.20 AU (778.5M km)',
     orbitalPeriod: '11.86 Earth years',
+    rotationPeriod: '9h 55m',
     moonsCount: 95,
     temperature: '-110 °C (cloud tops)',
     summary:
@@ -173,6 +250,11 @@ export const SOLAR_SYSTEM_BODIES: CelestialBody[] = [
       'Has the shortest day of any planet — rotating once every ~10 hours.',
       'Its moon Europa hides a subsurface saltwater ocean beneath an icy crust.',
     ],
+    layers: [
+      { name: 'Rocky/Icy Core', color: '#94A3B8', thickness: '~10,000 km', composition: 'Dense rock, metal & compressed ices' },
+      { name: 'Metallic Hydrogen', color: '#38BDF8', thickness: '~40,000 km', composition: 'Electrically conductive liquid metal hydrogen' },
+      { name: 'Molecular Hydrogen & Clouds', color: '#D4A373', thickness: '~20,000 km', composition: 'Hydrogen, helium & ammonia storm bands' },
+    ],
   },
   {
     id: 'saturn',
@@ -180,13 +262,19 @@ export const SOLAR_SYSTEM_BODIES: CelestialBody[] = [
     arabicName: 'زحل',
     type: 'Gas Giant',
     radius: 1.05,
-    distance: 19.6,
+    relativeRadius: 1.6,
+    distance: 20.0,
     speed: 0.36,
+    j2000LongitudeDeg: 49.94,
+    orbitalPeriodDays: 10759.22,
+    axialTiltDeg: 26.73,
     color: '#E9C46A',
     hasRings: true,
     diameterKm: '116,460 km',
+    massEarth: '95.2 × Earth',
     distanceFromSun: '9.58 AU (1.43B km)',
     orbitalPeriod: '29.45 Earth years',
+    rotationPeriod: '10h 33m',
     moonsCount: 146,
     temperature: '-140 °C (cloud tops)',
     summary:
@@ -196,6 +284,11 @@ export const SOLAR_SYSTEM_BODIES: CelestialBody[] = [
       'Its moon Titan has liquid methane lakes and a thick nitrogen atmosphere.',
       'A persistent hexagonal jet stream swirls at its north pole.',
     ],
+    layers: [
+      { name: 'Dense Core', color: '#94A3B8', thickness: '~12,000 km', composition: 'Silicate rock & high-pressure ice' },
+      { name: 'Metallic Hydrogen', color: '#60A5FA', thickness: '~20,000 km', composition: 'Liquid metallic hydrogen' },
+      { name: 'Outer Gas Envelope', color: '#E9C46A', thickness: '~28,000 km', composition: 'Molecular hydrogen, helium & ice rings' },
+    ],
   },
   {
     id: 'uranus',
@@ -203,12 +296,18 @@ export const SOLAR_SYSTEM_BODIES: CelestialBody[] = [
     arabicName: 'أورانوس',
     type: 'Ice Giant',
     radius: 0.78,
-    distance: 23.8,
+    relativeRadius: 0.95,
+    distance: 24.2,
     speed: 0.26,
+    j2000LongitudeDeg: 313.23,
+    orbitalPeriodDays: 30688.5,
+    axialTiltDeg: 97.77,
     color: '#76D7C4',
     diameterKm: '50,724 km',
+    massEarth: '14.5 × Earth',
     distanceFromSun: '19.2 AU (2.87B km)',
     orbitalPeriod: '84 Earth years',
+    rotationPeriod: '17h 14m (sideways)',
     moonsCount: 28,
     temperature: '-195 °C',
     summary:
@@ -218,6 +317,11 @@ export const SOLAR_SYSTEM_BODIES: CelestialBody[] = [
       'Was the first planet discovered with a telescope (by William Herschel in 1781).',
       'Has 13 faint, dark rings.',
     ],
+    layers: [
+      { name: 'Rocky Core', color: '#64748B', thickness: '~5,000 km', composition: 'Silicate & iron-nickel rock' },
+      { name: 'Ionic Ice Mantle', color: '#0EA5E9', thickness: '~15,000 km', composition: 'Superheated water, ammonia & methane ices' },
+      { name: 'Methane Atmosphere', color: '#76D7C4', thickness: '~5,000 km', composition: 'Hydrogen, helium & methane haze' },
+    ],
   },
   {
     id: 'neptune',
@@ -225,12 +329,18 @@ export const SOLAR_SYSTEM_BODIES: CelestialBody[] = [
     arabicName: 'نبتون',
     type: 'Ice Giant',
     radius: 0.74,
-    distance: 27.6,
+    relativeRadius: 0.92,
+    distance: 28.0,
     speed: 0.2,
+    j2000LongitudeDeg: 304.88,
+    orbitalPeriodDays: 60182,
+    axialTiltDeg: 28.32,
     color: '#3B82F6',
     diameterKm: '49,244 km',
+    massEarth: '17.1 × Earth',
     distanceFromSun: '30.1 AU (4.50B km)',
     orbitalPeriod: '164.8 Earth years',
+    rotationPeriod: '16h 06m',
     moonsCount: 16,
     temperature: '-200 °C',
     summary:
@@ -239,6 +349,11 @@ export const SOLAR_SYSTEM_BODIES: CelestialBody[] = [
       'First planet predicted by mathematics before it was ever seen through a telescope.',
       'Its largest moon Triton orbits backwards and erupts nitrogen geysers.',
       'Completed its first full orbit since discovery in 2011.',
+    ],
+    layers: [
+      { name: 'Rocky Core', color: '#475569', thickness: '~5,500 km', composition: 'Iron, nickel & silicates' },
+      { name: 'Ice Mantle', color: '#1D4ED8', thickness: '~14,000 km', composition: 'Dense water, ammonia & methane fluid' },
+      { name: 'Supersonic Atmosphere', color: '#3B82F6', thickness: '~5,000 km', composition: 'Hydrogen, helium & methane storm bands' },
     ],
   },
 ];
@@ -319,5 +434,86 @@ export const DEEP_SKY_OBJECTS: DeepSkyObject[] = [
     quranReflection:
       'Illustrates how stars emerge from cosmic "smoke" (dukhan) — echoing Surah Fussilat (41:11).',
     imageQuery: 'Pillars of Creation',
+  },
+];
+
+// Iconic constellations rendered on the celestial sphere in Night Sky / Orbit views
+export interface ConstellationData {
+  name: string;
+  arabicName: string;
+  stars: [number, number, number][]; // unit vectors scaled to sky dome
+  lines: [number, number][]; // index pairs
+}
+
+function raDecToVec(raHours: number, decDeg: number, r = 92): [number, number, number] {
+  const ra = (raHours / 24) * Math.PI * 2;
+  const dec = (decDeg * Math.PI) / 180;
+  return [
+    r * Math.cos(dec) * Math.cos(ra),
+    r * Math.sin(dec),
+    r * Math.cos(dec) * Math.sin(ra),
+  ];
+}
+
+export const CONSTELLATIONS: ConstellationData[] = [
+  {
+    name: 'Orion',
+    arabicName: 'الجبار',
+    stars: [
+      raDecToVec(5.92, 7.4),   // 0 Betelgeuse
+      raDecToVec(5.42, 6.35),  // 1 Bellatrix
+      raDecToVec(5.53, -0.3),  // 2 Mintaka
+      raDecToVec(5.6, -1.2),   // 3 Alnilam
+      raDecToVec(5.68, -1.94), // 4 Alnitak
+      raDecToVec(5.24, -8.2),  // 5 Rigel
+      raDecToVec(5.79, -9.67), // 6 Saiph
+    ],
+    lines: [
+      [0, 1], [0, 4], [1, 2], [2, 3], [3, 4], [2, 5], [4, 6], [5, 6],
+    ],
+  },
+  {
+    name: 'Ursa Major',
+    arabicName: 'الدب الأكبر',
+    stars: [
+      raDecToVec(11.06, 61.75), // 0 Dubhe
+      raDecToVec(11.03, 56.38), // 1 Merak
+      raDecToVec(11.9, 53.69),  // 2 Phecda
+      raDecToVec(12.26, 57.03), // 3 Megrez
+      raDecToVec(12.9, 55.96),  // 4 Alioth
+      raDecToVec(13.4, 54.93),  // 5 Mizar
+      raDecToVec(13.79, 49.31), // 6 Alkaid
+    ],
+    lines: [
+      [0, 1], [1, 2], [2, 3], [3, 0], [3, 4], [4, 5], [5, 6],
+    ],
+  },
+  {
+    name: 'Cassiopeia',
+    arabicName: 'ذات الكرسي',
+    stars: [
+      raDecToVec(0.15, 59.15),
+      raDecToVec(0.68, 56.54),
+      raDecToVec(0.95, 60.72),
+      raDecToVec(1.43, 60.24),
+      raDecToVec(1.91, 63.67),
+    ],
+    lines: [
+      [0, 1], [1, 2], [2, 3], [3, 4],
+    ],
+  },
+  {
+    name: 'Scorpius',
+    arabicName: 'العقرب',
+    stars: [
+      raDecToVec(16.0, -22.6),
+      raDecToVec(16.49, -26.43), // Antares
+      raDecToVec(16.84, -34.29),
+      raDecToVec(17.2, -43.24),
+      raDecToVec(17.56, -37.1),
+    ],
+    lines: [
+      [0, 1], [1, 2], [2, 3], [3, 4],
+    ],
   },
 ];
