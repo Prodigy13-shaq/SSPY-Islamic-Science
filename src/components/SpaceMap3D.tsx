@@ -56,7 +56,7 @@ function OrbitRing({ radius, isHighlighted }: { radius: number; isHighlighted: b
   return (
     <Line
       points={points}
-      color={isHighlighted ? '#25D162' : '#ffffff'}
+      color={isHighlighted ? '#6C63FF' : '#ffffff'}
       opacity={isHighlighted ? 0.55 : 0.14}
       transparent
       lineWidth={isHighlighted ? 1.8 : 1}
@@ -96,7 +96,7 @@ function ConstellationDome({
           ))}
           {showLabels && (
             <Html position={c.stars[0]} center distanceFactor={140}>
-              <div className="pointer-events-none whitespace-nowrap rounded bg-[#1D1D1D]/75 px-2 py-0.5 text-[11px] font-medium text-sky-300 ring-1 ring-sky-400/30">
+              <div className="pointer-events-none whitespace-nowrap rounded bg-[#121826]/75 px-2 py-0.5 text-[11px] font-medium text-sky-300 ring-1 ring-sky-400/30">
                 {c.name}
                 {showArabicLabels ? ` · ${c.arabicName}` : ''}
               </div>
@@ -237,7 +237,7 @@ function PlanetMesh({
             map={texture}
             roughness={0.62}
             metalness={0.08}
-            emissive={isSelected ? '#25D162' : '#000000'}
+            emissive={isSelected ? '#6C63FF' : '#000000'}
             emissiveIntensity={isSelected ? 0.18 : 0}
           />
         )}
@@ -300,7 +300,7 @@ function PlanetMesh({
       {isSelected && (
         <mesh rotation={[Math.PI / 2, 0, 0]}>
           <ringGeometry args={[visualRadius * 1.34, visualRadius * 1.48, 48]} />
-          <meshBasicMaterial color="#25D162" side={THREE.DoubleSide} />
+          <meshBasicMaterial color="#6C63FF" side={THREE.DoubleSide} />
         </mesh>
       )}
 
@@ -314,8 +314,8 @@ function PlanetMesh({
             }}
             className={`whitespace-nowrap rounded-md px-2 py-0.5 text-[11px] font-medium transition-all cursor-pointer ${
               isSelected
-                ? 'bg-[#25D162] text-[#1D1D1D] font-bold shadow-[0_0_12px_rgba(37,209,98,0.65)]'
-                : 'bg-[#1D1D1D]/85 text-white/90 ring-1 ring-white/15 hover:ring-[#25D162]'
+                ? 'bg-[#6C63FF] text-[#F8FAFC] font-bold shadow-[0_0_12px_rgba(108,99,255,0.65)]'
+                : 'bg-[#121826]/85 text-white/90 ring-1 ring-white/15 hover:ring-[#6C63FF]'
             }`}
           >
             {body.name}
@@ -565,9 +565,9 @@ export function SpaceMap3D({ showArabicLabels }: SpaceMap3DProps) {
   return (
     <section className="mx-auto max-w-7xl px-4 py-5 sm:px-6 animate-fade-up">
       {/* Compact Mission Header */}
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#2B2B2B]/80 px-5 py-3.5 ring-1 ring-white/10">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#1A2234]/80 px-5 py-3.5 ring-1 ring-white/10">
         <div>
-          <div className="font-mono-tech flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#25D162]">
+          <div className="font-mono-tech flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#2EC4B6]">
             <Crosshair className="h-3.5 w-3.5" />
             Solar System Scope Mode // Keplerian J2000 Simulation
           </div>
@@ -577,12 +577,12 @@ export function SpaceMap3D({ showArabicLabels }: SpaceMap3DProps) {
         </div>
 
         {/* Mode Switcher */}
-        <div className="flex flex-wrap items-center gap-1.5 rounded-xl bg-[#1D1D1D] p-1 ring-1 ring-white/10">
+        <div className="flex flex-wrap items-center gap-1.5 rounded-xl bg-[#121826] p-1 ring-1 ring-white/10">
           <button
             onClick={() => setMode('orbit')}
             className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
               mode === 'orbit'
-                ? 'bg-[#25D162] text-[#1D1D1D]'
+                ? 'bg-[#6C63FF] text-[#F8FAFC]'
                 : 'text-neutral-300 hover:text-white'
             }`}
           >
@@ -595,7 +595,7 @@ export function SpaceMap3D({ showArabicLabels }: SpaceMap3DProps) {
             }}
             className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
               mode === 'nightsky'
-                ? 'bg-[#25D162] text-[#1D1D1D]'
+                ? 'bg-[#6C63FF] text-[#F8FAFC]'
                 : 'text-neutral-300 hover:text-white'
             }`}
           >
@@ -605,7 +605,7 @@ export function SpaceMap3D({ showArabicLabels }: SpaceMap3DProps) {
             onClick={() => setMode('deepsky')}
             className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
               mode === 'deepsky'
-                ? 'bg-[#25D162] text-[#1D1D1D]'
+                ? 'bg-[#6C63FF] text-[#F8FAFC]'
                 : 'text-neutral-300 hover:text-white'
             }`}
           >
@@ -618,8 +618,8 @@ export function SpaceMap3D({ showArabicLabels }: SpaceMap3DProps) {
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         <div className="relative h-[590px] overflow-hidden rounded-2xl bg-[#07090b] ring-1 ring-white/15 lg:col-span-8">
           {/* Top-Left Target Lock HUD */}
-          <div className="pointer-events-none absolute left-3 top-3 z-10 flex items-center gap-2 rounded-xl glass-hud px-3 py-1.5 ring-1 ring-[#25D162]/35">
-            <span className="h-2 w-2 rounded-full bg-[#25D162] animate-emerald-pulse" />
+          <div className="pointer-events-none absolute left-3 top-3 z-10 flex items-center gap-2 rounded-xl glass-hud px-3 py-1.5 ring-1 ring-[#6C63FF]/35">
+            <span className="h-2 w-2 rounded-full bg-[#6C63FF] animate-teal-pulse" />
             <span className="font-mono-tech text-[11px] font-semibold uppercase tracking-wider text-white">
               {mode === 'orbit'
                 ? selectedBody
@@ -641,7 +641,7 @@ export function SpaceMap3D({ showArabicLabels }: SpaceMap3DProps) {
                     title="Toggle Orbital Paths"
                     className={`flex flex-col items-center gap-0.5 rounded-lg px-2 py-2 text-[10px] font-medium transition-colors cursor-pointer ${
                       showOrbits
-                        ? 'bg-[#25D162]/20 text-[#25D162]'
+                        ? 'bg-[#6C63FF]/20 text-[#2EC4B6]'
                         : 'text-neutral-400 hover:text-white'
                     }`}
                   >
@@ -654,7 +654,7 @@ export function SpaceMap3D({ showArabicLabels }: SpaceMap3DProps) {
                     title="Toggle Symbolic vs Relative Planet Size"
                     className={`flex flex-col items-center gap-0.5 rounded-lg px-2 py-2 text-[10px] font-medium transition-colors cursor-pointer ${
                       useRelativeScale
-                        ? 'bg-[#25D162]/20 text-[#25D162]'
+                        ? 'bg-[#6C63FF]/20 text-[#2EC4B6]'
                         : 'text-neutral-400 hover:text-white'
                     }`}
                   >
@@ -669,7 +669,7 @@ export function SpaceMap3D({ showArabicLabels }: SpaceMap3DProps) {
                 title="Toggle Name Labels"
                 className={`flex flex-col items-center gap-0.5 rounded-lg px-2 py-2 text-[10px] font-medium transition-colors cursor-pointer ${
                   showLabels
-                    ? 'bg-[#25D162]/20 text-[#25D162]'
+                    ? 'bg-[#6C63FF]/20 text-[#2EC4B6]'
                     : 'text-neutral-400 hover:text-white'
                 }`}
               >
@@ -682,7 +682,7 @@ export function SpaceMap3D({ showArabicLabels }: SpaceMap3DProps) {
                 title="Toggle 3D Constellations"
                 className={`flex flex-col items-center gap-0.5 rounded-lg px-2 py-2 text-[10px] font-medium transition-colors cursor-pointer ${
                   showConstellations
-                    ? 'bg-[#25D162]/20 text-[#25D162]'
+                    ? 'bg-[#6C63FF]/20 text-[#2EC4B6]'
                     : 'text-neutral-400 hover:text-white'
                 }`}
               >
@@ -779,7 +779,7 @@ export function SpaceMap3D({ showArabicLabels }: SpaceMap3DProps) {
               {/* Time Machine Bar */}
               <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl glass-hud px-3 py-2 ring-1 ring-white/15">
                 <div className="flex items-center gap-2">
-                  <Clock className="h-3.5 w-3.5 text-[#25D162]" />
+                  <Clock className="h-3.5 w-3.5 text-[#2EC4B6]" />
                   <span className="font-mono-tech text-xs font-semibold text-white">
                     {formattedSimDate}
                   </span>
@@ -788,15 +788,15 @@ export function SpaceMap3D({ showArabicLabels }: SpaceMap3DProps) {
                 <div className="flex flex-wrap items-center gap-1">
                   <button
                     onClick={() => setDaysPerSec((d) => (d === 0 ? 7 : 0))}
-                    className="flex items-center gap-1 rounded-lg bg-[#2B2B2B] px-2.5 py-1 text-xs font-semibold text-white hover:bg-white/15 cursor-pointer"
+                    className="flex items-center gap-1 rounded-lg bg-[#1A2234] px-2.5 py-1 text-xs font-semibold text-white hover:bg-white/15 cursor-pointer"
                   >
                     {daysPerSec === 0 ? (
                       <>
-                        <Play className="h-3 w-3 text-[#25D162]" /> Play
+                        <Play className="h-3 w-3 text-[#2EC4B6]" /> Play
                       </>
                     ) : (
                       <>
-                        <Pause className="h-3 w-3 text-[#25D162]" /> Pause
+                        <Pause className="h-3 w-3 text-[#2EC4B6]" /> Pause
                       </>
                     )}
                   </button>
@@ -807,7 +807,7 @@ export function SpaceMap3D({ showArabicLabels }: SpaceMap3DProps) {
                       onClick={() => setDaysPerSec(preset.value)}
                       className={`font-mono-tech flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
                         Math.abs(daysPerSec - preset.value) < 0.0001
-                          ? 'bg-[#25D162] text-[#1D1D1D]'
+                          ? 'bg-[#6C63FF] text-[#F8FAFC]'
                           : 'text-neutral-300 hover:bg-white/10 hover:text-white'
                       }`}
                     >
@@ -819,7 +819,7 @@ export function SpaceMap3D({ showArabicLabels }: SpaceMap3DProps) {
 
                   <button
                     onClick={snapToNow}
-                    className="font-mono-tech rounded-lg bg-[#25D162]/15 px-2.5 py-1 text-[11px] font-bold text-[#25D162] ring-1 ring-[#25D162]/40 hover:bg-[#25D162]/25 cursor-pointer"
+                    className="font-mono-tech rounded-lg bg-[#6C63FF]/15 px-2.5 py-1 text-[11px] font-bold text-[#2EC4B6] ring-1 ring-[#6C63FF]/40 hover:bg-[#6C63FF]/25 cursor-pointer"
                   >
                     NOW
                   </button>
@@ -835,8 +835,8 @@ export function SpaceMap3D({ showArabicLabels }: SpaceMap3DProps) {
                       onClick={() => setSelectedBody(body)}
                       className={`flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition-all cursor-pointer ${
                         selectedBody?.id === body.id
-                          ? 'bg-[#25D162] text-[#1D1D1D] font-bold shadow-[0_0_12px_rgba(37,209,98,0.4)]'
-                          : 'bg-[#2B2B2B] text-neutral-300 hover:text-white'
+                          ? 'bg-[#6C63FF] text-[#F8FAFC] font-bold shadow-[0_0_12px_rgba(108,99,255,0.4)]'
+                          : 'bg-[#1A2234] text-neutral-300 hover:text-white'
                       }`}
                     >
                       <span
@@ -857,8 +857,8 @@ export function SpaceMap3D({ showArabicLabels }: SpaceMap3DProps) {
                   onClick={() => setSelectedDeepSky(obj)}
                   className={`shrink-0 rounded-lg px-3 py-1.5 text-xs font-medium transition-all cursor-pointer ${
                     selectedDeepSky.id === obj.id
-                      ? 'bg-[#25D162] text-[#1D1D1D] font-bold shadow-[0_0_12px_rgba(37,209,98,0.4)]'
-                      : 'bg-[#2B2B2B] text-neutral-300 hover:text-white'
+                      ? 'bg-[#6C63FF] text-[#F8FAFC] font-bold shadow-[0_0_12px_rgba(108,99,255,0.4)]'
+                      : 'bg-[#1A2234] text-neutral-300 hover:text-white'
                   }`}
                 >
                   {obj.name}
@@ -869,19 +869,19 @@ export function SpaceMap3D({ showArabicLabels }: SpaceMap3DProps) {
         </div>
 
         {/* Right Solar System Scope Encyclopedia / Structure Drawer */}
-        <aside className="flex h-[590px] flex-col overflow-y-auto rounded-2xl bg-[#2B2B2B]/90 p-5 ring-1 ring-white/10 lg:col-span-4">
+        <aside className="flex h-[590px] flex-col overflow-y-auto rounded-2xl bg-[#1A2234]/90 p-5 ring-1 ring-white/10 lg:col-span-4">
           {mode !== 'deepsky' ? (
             selectedBody ? (
               <div className="space-y-4">
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <span className="font-mono-tech inline-block rounded-full bg-[#25D162]/15 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#25D162]">
+                    <span className="font-mono-tech inline-block rounded-full bg-[#6C63FF]/15 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#2EC4B6]">
                       {selectedBody.type}
                     </span>
                     <h2 className="font-display mt-1.5 text-2xl font-bold text-white">
                       {selectedBody.name}
                     </h2>
-                    <p className="font-arabic text-lg text-[#25D162]" dir="rtl">
+                    <p className="font-arabic text-lg text-[#2EC4B6]" dir="rtl">
                       {selectedBody.arabicName}
                     </p>
                   </div>
@@ -895,12 +895,12 @@ export function SpaceMap3D({ showArabicLabels }: SpaceMap3DProps) {
                 </div>
 
                 {/* Drawer Sub-Tabs: Encyclopedia / Structure / Quran */}
-                <div className="grid grid-cols-3 gap-1 rounded-xl bg-[#1D1D1D] p-1 ring-1 ring-white/10">
+                <div className="grid grid-cols-3 gap-1 rounded-xl bg-[#121826] p-1 ring-1 ring-white/10">
                   <button
                     onClick={() => setDrawerTab('encyclopedia')}
                     className={`rounded-lg py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
                       drawerTab === 'encyclopedia'
-                        ? 'bg-[#25D162] text-[#1D1D1D]'
+                        ? 'bg-[#6C63FF] text-[#F8FAFC]'
                         : 'text-neutral-400 hover:text-white'
                     }`}
                   >
@@ -910,7 +910,7 @@ export function SpaceMap3D({ showArabicLabels }: SpaceMap3DProps) {
                     onClick={() => setDrawerTab('structure')}
                     className={`flex items-center justify-center gap-1 rounded-lg py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
                       drawerTab === 'structure'
-                        ? 'bg-[#25D162] text-[#1D1D1D]'
+                        ? 'bg-[#6C63FF] text-[#F8FAFC]'
                         : 'text-neutral-400 hover:text-white'
                     }`}
                   >
@@ -920,7 +920,7 @@ export function SpaceMap3D({ showArabicLabels }: SpaceMap3DProps) {
                     onClick={() => setDrawerTab('quran')}
                     className={`rounded-lg py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
                       drawerTab === 'quran'
-                        ? 'bg-[#25D162] text-[#1D1D1D]'
+                        ? 'bg-[#6C63FF] text-[#F8FAFC]'
                         : 'text-neutral-400 hover:text-white'
                     }`}
                   >
@@ -935,37 +935,37 @@ export function SpaceMap3D({ showArabicLabels }: SpaceMap3DProps) {
                     </p>
 
                     <div className="grid grid-cols-2 gap-2">
-                      <div className="rounded-xl bg-[#1D1D1D] p-2.5 ring-1 ring-white/5">
+                      <div className="rounded-xl bg-[#121826] p-2.5 ring-1 ring-white/5">
                         <div className="font-mono-tech text-[10px] uppercase text-neutral-400">Diameter</div>
                         <div className="mt-0.5 text-xs font-semibold text-white">
                           {selectedBody.diameterKm}
                         </div>
                       </div>
-                      <div className="rounded-xl bg-[#1D1D1D] p-2.5 ring-1 ring-white/5">
+                      <div className="rounded-xl bg-[#121826] p-2.5 ring-1 ring-white/5">
                         <div className="font-mono-tech text-[10px] uppercase text-neutral-400">Mass</div>
                         <div className="mt-0.5 text-xs font-semibold text-white">
                           {selectedBody.massEarth}
                         </div>
                       </div>
-                      <div className="rounded-xl bg-[#1D1D1D] p-2.5 ring-1 ring-white/5">
+                      <div className="rounded-xl bg-[#121826] p-2.5 ring-1 ring-white/5">
                         <div className="font-mono-tech text-[10px] uppercase text-neutral-400">Orbit Period</div>
                         <div className="mt-0.5 text-xs font-semibold text-white">
                           {selectedBody.orbitalPeriod}
                         </div>
                       </div>
-                      <div className="rounded-xl bg-[#1D1D1D] p-2.5 ring-1 ring-white/5">
+                      <div className="rounded-xl bg-[#121826] p-2.5 ring-1 ring-white/5">
                         <div className="font-mono-tech text-[10px] uppercase text-neutral-400">Day Length</div>
                         <div className="mt-0.5 text-xs font-semibold text-white">
                           {selectedBody.rotationPeriod}
                         </div>
                       </div>
-                      <div className="rounded-xl bg-[#1D1D1D] p-2.5 ring-1 ring-white/5">
+                      <div className="rounded-xl bg-[#121826] p-2.5 ring-1 ring-white/5">
                         <div className="font-mono-tech text-[10px] uppercase text-neutral-400">Distance</div>
                         <div className="mt-0.5 text-xs font-semibold text-white">
                           {selectedBody.distanceFromSun}
                         </div>
                       </div>
-                      <div className="rounded-xl bg-[#1D1D1D] p-2.5 ring-1 ring-white/5">
+                      <div className="rounded-xl bg-[#121826] p-2.5 ring-1 ring-white/5">
                         <div className="font-mono-tech text-[10px] uppercase text-neutral-400">Moons / Tilt</div>
                         <div className="mt-0.5 text-xs font-semibold text-white">
                           {selectedBody.moonsCount} · {selectedBody.axialTiltDeg}°
@@ -975,16 +975,16 @@ export function SpaceMap3D({ showArabicLabels }: SpaceMap3DProps) {
 
                     <div>
                       <h3 className="font-mono-tech mb-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-neutral-400">
-                        <Sparkles className="h-3.5 w-3.5 text-[#25D162]" />
+                        <Sparkles className="h-3.5 w-3.5 text-[#2EC4B6]" />
                         Key Scientific Facts
                       </h3>
                       <ul className="space-y-2 text-xs leading-relaxed text-neutral-200">
                         {selectedBody.facts.map((fact, idx) => (
                           <li
                             key={idx}
-                            className="flex gap-2 rounded-xl bg-[#1D1D1D]/75 p-2.5 ring-1 ring-white/5"
+                            className="flex gap-2 rounded-xl bg-[#121826]/75 p-2.5 ring-1 ring-white/5"
                           >
-                            <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-[#25D162]" />
+                            <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-[#6C63FF]" />
                             <span>{fact}</span>
                           </li>
                         ))}
@@ -996,7 +996,7 @@ export function SpaceMap3D({ showArabicLabels }: SpaceMap3DProps) {
                 {drawerTab === 'structure' && (
                   <div className="space-y-4">
                     {/* Concentric Interior Cutaway Diagram */}
-                    <div className="flex items-center justify-center rounded-2xl bg-[#1D1D1D] p-5 ring-1 ring-white/10">
+                    <div className="flex items-center justify-center rounded-2xl bg-[#121826] p-5 ring-1 ring-white/10">
                       <div className="relative flex h-44 w-44 items-center justify-center">
                         {[...selectedBody.layers].reverse().map((layer, idx, arr) => {
                           const sizePct = 100 - idx * (72 / arr.length);
@@ -1020,7 +1020,7 @@ export function SpaceMap3D({ showArabicLabels }: SpaceMap3DProps) {
                       {selectedBody.layers.map((layer) => (
                         <div
                           key={layer.name}
-                          className="rounded-xl bg-[#1D1D1D] p-3 ring-1 ring-white/5"
+                          className="rounded-xl bg-[#121826] p-3 ring-1 ring-white/5"
                         >
                           <div className="flex items-center justify-between gap-2">
                             <div className="flex items-center gap-2">
@@ -1032,7 +1032,7 @@ export function SpaceMap3D({ showArabicLabels }: SpaceMap3DProps) {
                                 {layer.name}
                               </span>
                             </div>
-                            <span className="font-mono-tech text-[10px] text-[#25D162]">
+                            <span className="font-mono-tech text-[10px] text-[#2EC4B6]">
                               {layer.thickness}
                             </span>
                           </div>
@@ -1047,8 +1047,8 @@ export function SpaceMap3D({ showArabicLabels }: SpaceMap3DProps) {
 
                 {drawerTab === 'quran' && (
                   <div className="space-y-3">
-                    <div className="rounded-xl bg-[#25D162]/10 p-4 ring-1 ring-[#25D162]/30">
-                      <div className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-[#25D162]">
+                    <div className="rounded-xl bg-[#6C63FF]/10 p-4 ring-1 ring-[#6C63FF]/30">
+                      <div className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-[#2EC4B6]">
                         <BookOpen className="h-4 w-4" /> Quranic Reflection
                       </div>
                       <p className="text-xs leading-relaxed text-neutral-200">
@@ -1056,7 +1056,7 @@ export function SpaceMap3D({ showArabicLabels }: SpaceMap3DProps) {
                           'Surah Al-Anbiya (21:33) reminds us that every celestial body glides smoothly in its appointed orbit (falak) with mathematical precision.'}
                       </p>
                     </div>
-                    <div className="rounded-xl bg-[#1D1D1D] p-3.5 text-xs leading-relaxed text-neutral-300 ring-1 ring-white/5">
+                    <div className="rounded-xl bg-[#121826] p-3.5 text-xs leading-relaxed text-neutral-300 ring-1 ring-white/5">
                       <strong className="text-white">Temperature:</strong> {selectedBody.temperature}
                       <br />
                       <strong className="text-white">Orbital Speed &amp; Period:</strong>{' '}
@@ -1067,7 +1067,7 @@ export function SpaceMap3D({ showArabicLabels }: SpaceMap3DProps) {
               </div>
             ) : (
               <div className="flex h-full flex-col items-center justify-center text-center text-neutral-400">
-                <Orbit className="mb-3 h-10 w-10 text-[#25D162]" />
+                <Orbit className="mb-3 h-10 w-10 text-[#2EC4B6]" />
                 <p className="font-display text-base font-semibold text-white">
                   Click any planet or the Sun
                 </p>
@@ -1079,13 +1079,13 @@ export function SpaceMap3D({ showArabicLabels }: SpaceMap3DProps) {
           ) : (
             <div className="space-y-4">
               <div>
-                <span className="font-mono-tech inline-block rounded-full bg-[#25D162]/15 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#25D162]">
+                <span className="font-mono-tech inline-block rounded-full bg-[#6C63FF]/15 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#2EC4B6]">
                   {selectedDeepSky.category} · {selectedDeepSky.catalogId}
                 </span>
                 <h2 className="font-display mt-1.5 text-2xl font-bold text-white">
                   {selectedDeepSky.name}
                 </h2>
-                <p className="font-arabic text-lg text-[#25D162]" dir="rtl">
+                <p className="font-arabic text-lg text-[#2EC4B6]" dir="rtl">
                   {selectedDeepSky.arabicName}
                 </p>
               </div>
@@ -1097,20 +1097,20 @@ export function SpaceMap3D({ showArabicLabels }: SpaceMap3DProps) {
                     alt={selectedDeepSky.name}
                     className="h-40 w-full object-cover"
                   />
-                  <div className="font-mono-tech bg-[#1D1D1D] px-2.5 py-1 text-[10px] uppercase text-neutral-400">
+                  <div className="font-mono-tech bg-[#121826] px-2.5 py-1 text-[10px] uppercase text-neutral-400">
                     Live image via NASA Image Library
                   </div>
                 </div>
               )}
 
               <div className="grid grid-cols-2 gap-2.5 text-xs">
-                <div className="rounded-xl bg-[#1D1D1D] p-2.5">
+                <div className="rounded-xl bg-[#121826] p-2.5">
                   <div className="font-mono-tech text-[10px] uppercase text-neutral-400">Distance</div>
                   <div className="mt-0.5 font-semibold text-white">
                     {selectedDeepSky.distanceLightYears}
                   </div>
                 </div>
-                <div className="rounded-xl bg-[#1D1D1D] p-2.5">
+                <div className="rounded-xl bg-[#121826] p-2.5">
                   <div className="font-mono-tech text-[10px] uppercase text-neutral-400">Scale</div>
                   <div className="mt-0.5 font-semibold text-white">
                     {selectedDeepSky.sizeLightYears}
@@ -1122,8 +1122,8 @@ export function SpaceMap3D({ showArabicLabels }: SpaceMap3DProps) {
                 {selectedDeepSky.discoveryNote}
               </p>
 
-              <div className="rounded-xl bg-[#1D1D1D] p-3 ring-1 ring-white/5">
-                <div className="font-mono-tech mb-1 text-[10px] font-semibold uppercase tracking-wider text-[#25D162]">
+              <div className="rounded-xl bg-[#121826] p-3 ring-1 ring-white/5">
+                <div className="font-mono-tech mb-1 text-[10px] font-semibold uppercase tracking-wider text-[#2EC4B6]">
                   Observational Proof
                 </div>
                 <p className="text-xs leading-relaxed text-neutral-200">
@@ -1131,8 +1131,8 @@ export function SpaceMap3D({ showArabicLabels }: SpaceMap3DProps) {
                 </p>
               </div>
 
-              <div className="rounded-xl bg-[#25D162]/10 p-3 ring-1 ring-[#25D162]/30">
-                <div className="font-mono-tech mb-1 text-[10px] font-semibold uppercase tracking-wider text-[#25D162]">
+              <div className="rounded-xl bg-[#6C63FF]/10 p-3 ring-1 ring-[#6C63FF]/30">
+                <div className="font-mono-tech mb-1 text-[10px] font-semibold uppercase tracking-wider text-[#2EC4B6]">
                   Quranic &amp; Historical Reflection
                 </div>
                 <p className="text-xs leading-relaxed text-neutral-200">

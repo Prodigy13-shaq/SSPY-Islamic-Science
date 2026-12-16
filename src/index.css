@@ -2,16 +2,17 @@
 
 @layer base {
   :root {
-    --color-accent: #25D162;
-    --color-surface: #2B2B2B;
-    --color-bg: #1D1D1D;
-    --color-text: #FFFFFF;
+    --color-primary: #6C63FF;
+    --color-bg: #121826;
+    --color-surface: #1A2234;
+    --color-text: #F8FAFC;
+    --color-teal: #2EC4B6;
   }
 
   html {
     scroll-behavior: smooth;
-    background-color: #1D1D1D;
-    color: #FFFFFF;
+    background-color: #121826;
+    color: #F8FAFC;
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
   }
 }
@@ -30,40 +31,40 @@
   line-height: 2.05;
 }
 
-/* Mission-grade subtle cosmic atmosphere */
+/* Modern SaaS Cosmic Violet + Teal Atmosphere */
 .cosmic-glow {
-  background-color: #1D1D1D;
+  background-color: #121826;
   background-image:
-    radial-gradient(ellipse 75% 45% at 50% -8%, rgba(37, 209, 98, 0.16), transparent 70%),
-    radial-gradient(circle at 85% 20%, rgba(56, 189, 248, 0.06), transparent 45%),
-    linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 64px 64px, 64px 64px;
+    radial-gradient(ellipse 70% 45% at 20% -5%, rgba(108, 99, 255, 0.22), transparent 65%),
+    radial-gradient(ellipse 60% 40% at 85% 5%, rgba(46, 196, 182, 0.14), transparent 60%),
+    linear-gradient(to right, rgba(248, 250, 252, 0.025) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(248, 250, 252, 0.025) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 56px 56px, 56px 56px;
 }
 
 .glass-hud {
-  background: rgba(29, 29, 29, 0.76);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: rgba(18, 24, 38, 0.78);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
 }
 
-@keyframes fadeUp {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+.glass-card {
+  background: linear-gradient(180deg, rgba(26, 34, 52, 0.92), rgba(20, 27, 45, 0.92));
+  border: 1px solid rgba(248, 250, 252, 0.09);
 }
 
-@keyframes emeraldPulse {
+.gradient-text {
+  background: linear-gradient(135deg, #F8FAFC 15%, #6C63FF 60%, #2EC4B6 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+@keyframes tealPulse {
   0%, 100% {
-    box-shadow: 0 0 0 0 rgba(37, 209, 98, 0.55);
+    box-shadow: 0 0 0 0 rgba(46, 196, 182, 0.6);
   }
   50% {
-    box-shadow: 0 0 0 6px rgba(37, 209, 98, 0);
+    box-shadow: 0 0 0 6px rgba(46, 196, 182, 0);
   }
 }
 
@@ -76,20 +77,16 @@
   }
 }
 
-.animate-fade-up {
-  animation: fadeUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-.animate-emerald-pulse {
-  animation: emeraldPulse 2.2s infinite;
+.animate-teal-pulse {
+  animation: tealPulse 2.2s infinite;
 }
 
 .skeleton-shimmer {
   background: linear-gradient(
     90deg,
-    rgba(255, 255, 255, 0.04) 25%,
-    rgba(37, 209, 98, 0.09) 50%,
-    rgba(255, 255, 255, 0.04) 75%
+    rgba(248, 250, 252, 0.04) 25%,
+    rgba(108, 99, 255, 0.14) 50%,
+    rgba(46, 196, 182, 0.08) 75%
   );
   background-size: 200% 100%;
   animation: shimmerSweep 1.6s infinite linear;
@@ -102,14 +99,14 @@
 }
 
 ::-webkit-scrollbar-track {
-  background: #1D1D1D;
+  background: #121826;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #3a3a3a;
+  background: #2A354D;
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #25D162;
+  background: #6C63FF;
 }
